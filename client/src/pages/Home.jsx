@@ -17,7 +17,6 @@ export default function Home() {
     { name: 'Vietnam', flag: 'vn', path: '/products?country=Vietnam' },
     { name: 'Kazakhstan', flag: 'kz', path: '/products?country=Kazakhstan' },
     { name: 'Uzbekistan', flag: 'uz', path: '/products?country=Uzbekistan' },
-    { name: 'Russia', flag: 'ru', path: '/products?country=Russia' },
     { name: 'Africa', flag: null, path: '/products?region=Africa' },
     { name: 'Europe', flag: 'eu', path: '/products?region=Europe' },
   ];
@@ -71,7 +70,6 @@ export default function Home() {
                 to={country.path}
                 className="flex flex-col items-center gap-2 shrink-0 group"
               >
-                {/* Fixed: Perfect circle container with overflow hidden and centered flag */}
                 <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gray-100 border border-gray-200 group-hover:border-[#00A651] flex items-center justify-center transition overflow-hidden">
                   {country.flag ? (
                     <span className={`fi fi-${country.flag} w-full h-full block`} style={{ backgroundSize: 'cover', backgroundPosition: 'center' }}></span>

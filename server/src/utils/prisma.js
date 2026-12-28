@@ -1,8 +1,24 @@
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 
-const basePrisma = new PrismaClient({
-  log: ['error', 'warn'],
+// Short idle timeout so dead connections are discarded quickly
+// before Render's free Postgres drops them.
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+  max: 5,
+  idleTimeoutMillis: 5000,
+  connectionTimeoutMillis: 10000,
 });
+
+const basePrisma = new PrismaClient({ adapter });
+
+// Safety-net retry for P1017 or wrapped connection-closed errors
+function isConnectionClosed(error) {
+  return (
+    error?.code === 'P1017' ||
+    error?.message?.includes('Server has closed the connection')
+  );
+}
 
 async function withRetry(queryFn, retries = 2) {
   let lastError;
@@ -11,8 +27,8 @@ async function withRetry(queryFn, retries = 2) {
       return await queryFn();
     } catch (error) {
       lastError = error;
-      if (error?.code === 'P1017' && attempt < retries) {
-        console.warn(`[Prisma] P1017 — retry ${attempt + 1}/${retries} in 500ms...`);
+      if (isConnectionClosed(error) && attempt < retries) {
+        console.warn(`[Prisma] connection closed — retry ${attempt + 1}/${retries}`);
         await new Promise((r) => setTimeout(r, 500));
         continue;
       }
